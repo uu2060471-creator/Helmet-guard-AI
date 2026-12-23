@@ -1,30 +1,48 @@
-// AI MODULE: in Semester 2 you only need to change this file.
+// AI MODULE: ready-made OWL-ViT model running in the phone's browser.
 const HelmetDetector = {
-  model: null,               // your trained model goes here
-  minScore: 0.5,             // ignore weak detections
+  model: null,
+  loading: null,
+  minScore: 0.12,   // raise if you get false detections, lower if it misses helmets
 
-  async loadModel() {
-    // TODO (Semester 2): load your model, e.g.
-    // this.model = await tf.loadGraphModel('model/model.json');
-  },
+  say(text) { document.getElementById('message').textContent = text; },
 
-  // Return a list like:
-  // [{ label: 'helmet' or 'no_helmet', score: 0.92, box: [x, y, width, height] }]
-  async runModel(canvas) {
-    // TODO (Semester 2): prepare the image, run this.model, convert its output
-    return [];
+  loadModel() {
+    if (!this.loading) this.loading = (async () => {
+      this.say('Loading AI model. The first time is a large download (about 155 MB), so use Wi-Fi.');
+      const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2');
+      env.allowLocalModels = false;
+      this.model = await pipeline('zero-shot-object-detection', 'Xenova/owlvit-base-patch32');
+      this.say('AI model ready.');
+    })().catch(e => {
+      this.loading = null;   // allow another try
+      this.say('AI model could not load. Check your internet and tap Check Helmet again.');
+      throw e;
+    });
+    return this.loading;
   },
 
   async detect(canvas) {
-    if (!this.model) return { status: 'unavailable' };   // never fake a result
-    const found = (await this.runModel(canvas)).filter(d => d.score >= this.minScore);
-    if (!found.length) return { status: 'none' };
-    const bare = found.filter(d => d.label === 'no_helmet');
-    const group = bare.length ? bare : found;            // any bare head counts
+    await this.loadModel();
+    this.say('Checking the photo. This can take a while on a phone...');
+    const found = (await this.model(canvas.toDataURL('image/jpeg'), ['helmet', 'human face'],
+      { threshold: this.minScore }));
+    this.say('Check finished.');
+
+    const helmets = found.filter(d => d.label === 'helmet');
+    const faces = found.filter(d => d.label === 'human face');
+    // A face is covered if a helmet box sits over its forehead
+    const covered = f => helmets.some(h => {
+      const x = (f.box.xmin + f.box.xmax) / 2;
+      const y = f.box.ymin + (f.box.ymax - f.box.ymin) * 0.15;
+      return x > h.box.xmin && x < h.box.xmax && y > h.box.ymin && y < h.box.ymax;
+    });
+    const bare = faces.filter(f => !covered(f));
+
+    if (!helmets.length && !faces.length) return { status: 'none' };
+    const group = bare.length ? bare : helmets;
     return {
       status: bare.length ? 'no_helmet' : 'helmet',
-      score: Math.max(...group.map(d => d.score)),
-      boxes: found
+      score: Math.max(...group.map(d => d.score))
     };
   }
 };
