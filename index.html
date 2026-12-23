@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HelmetGuard AI</title>
+<meta name="claude:search" content="HelmetGuard AI is a mobile app for a two-wheeler helmet detection project. Take or upload a rider photo and check it; the AI model is not connected yet. Blue and white screens with dark mode.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="#home" class="brand">HelmetGuard AI</a><nav><a href="#detect">Detect</a><a href="#about">About</a></nav></header>
+<main>
+<section id="home">
+  <svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Helmet logo">
+    <path d="M14 34V14h20M86 14h20v20M106 86v20H86M34 106H14V86" fill="none" stroke="currentColor" stroke-width="6"/>
+    <path d="M26 72c0-27 17-43 38-43 20 0 33 16 33 38l-1 16H68L58 92H36c-7 0-10-9-10-20z" fill="#1565d8"/>
+    <path d="M60 50h35c2 5 2 11 2 16H66c-7 0-9-11-6-16z" fill="#bfe0ff"/>
+  </svg>
+  <h1>HelmetGuard AI</h1>
+  <p>A phone app that checks whether a two-wheeler rider is wearing a helmet.</p>
+  <a class="btn primary" href="#detect">Start Detection</a>
+  <a class="btn" href="#about">About Project</a>
+</section>
+
+<section id="detect">
+  <h2>Detection</h2>
+  <div class="viewer">
+    <video id="video" playsinline muted hidden></video>
+    <img id="preview" alt="Captured rider photo" hidden>
+    <p id="empty">No photo yet. Open the camera or upload an image.</p>
+  </div>
+  <p id="message" role="status"></p>
+  <div class="grid">
+    <button class="btn" id="openBtn">Open Camera</button>
+    <button class="btn" id="captureBtn" disabled>Capture Image</button>
+    <button class="btn" id="nativeBtn">Use Phone Camera</button>
+    <button class="btn" id="uploadBtn">Upload Image</button>
+  </div>
+  <button class="btn primary" id="checkBtn" disabled>Check Helmet</button>
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+  <input type="file" id="uploadInput" accept="image/*" hidden>
+</section>
+
+<section id="result">
+  <h2>Detection Result</h2>
+  <div id="verdict" class="verdict"><h3 id="verdictTitle">No photo checked</h3><p id="verdictText">Go to Detection and choose a photo.</p></div>
+  <canvas id="canvas" hidden></canvas>
+  <p>Confidence score: <strong id="score">Not available</strong></p>
+  <button class="btn primary" id="retryBtn">Try Again</button>
+</section>
+
+<section id="about">
+  <h2>About the project</h2>
+  <h3>Objective</h3>
+  <p>To detect whether a two-wheeler rider is wearing a helmet, using an AI object-detection model, and so encourage safer riding.</p>
+  <h3>How it works</h3>
+  <ol><li>Take or upload a photo of the rider.</li><li>Tap Check Helmet.</li><li>The model looks for “helmet” and “head without helmet”.</li><li>The app shows the result and confidence score.</li></ol>
+  <h3>Why helmets matter</h3>
+  <p>A helmet absorbs impact and lowers the risk of head injury and death in a crash. Wear an ISI-marked helmet and fasten the strap. The rider and pillion both need one.</p>
+  <h3>Project information</h3>
+  <p>1st-year engineering IDT project. Built with HTML, CSS and JavaScript. Semester 1: screens, camera, upload and model-ready structure. Semester 2: connect the trained AI model.</p>
+</section>
+</main>
+<script src="detector.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
